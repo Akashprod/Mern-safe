@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Client</title>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #efeae2;
+        text-align: center;
+      }
+      .chat-container {
+        width: 350px;
+        margin: auto;
+        background: white;
+        border-radius: 10px;
+        padding: 10px;
+      }
+      .messages {
+        height: 300px;
+        overflow-y: auto;
+        border-bottom: 1px solid #ddd;
+        padding: 10px;
+      }
+      .message {
+        padding: 8px;
+        margin: 5px;
+        border-radius: 8px;
+        max-width: 75%;
+      }
+      .sent {
+        background: #dcf8c6;
+        text-align: right;
+        margin-left: auto;
+      }
+      .received {
+        background: #ffffff;
+        text-align: left;
+      }
+      .input-area {
+        display: flex;
+        padding: 10px;
+        background: #fff;
+        border-top: 1px solid #ddd;
+      }
+      input {
+        flex: 1;
+        padding: 8px;
+        border: none;
+        outline: none;
+      }
+      button {
+        background: #25d366;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      .typing {
+        font-size: 12px;
+        color: gray;
+        margin-left: 10px;
+      }
+      .timestamp {
+        font-size: 10px;
+        color: gray;
+        float: right;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>WhatsApp Clone</h2>
+    <div class="chat-container">
+      <input type="text" id="userName" placeholder="Enter your name" />
+      <input type="text" id="roomId" placeholder="Enter your roomId" />
+      <button onclick="joinRoom()">Join</button>
+
+      <div class="messages" id="messages"></div>
+      <div class="typing" id="typing"></div>
+
+      <div class="input-area">
+        <input
+          type="text"
+          id="message"
+          placeholder="Type a message..."
+          oninput="sendTyping()"
+        />
+        <button onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </body>
+</html>
+
+<script>
+  // const socket = io("http://localhost:8080/chat");
+  // socket.on("connect", () => {
+  //   console.log("connected to /chat");
+  // });
+
+  // socket.emit("message", "hello from client");
+  // socket.on("response", (data) => {
+  //   console.log("server says", data);
+  // });
+
+  //whatsapp clone
+
+  const socket = io("http://localhost:8080");
+  let userName = "";
+  let roomId = "";
+
+  const joinRoom = () => {
+    userName = document.getElementById("userName").value;
+    roomId = document.getElementById("roomId").value;
+
+    if (!userName || !roomId) {
+      return alert("Enter both userName and roomID");
+    }
+
+    socket.emit("joinRoom", { roomId, userName });
+    socket.emit("markRead", roomId);
+  };
+
+  const sendMessage = () => {
+    const message = document.getElementById("message").value;
+    if (!message) return;
+    socket.emit("sendMessage", { roomId, userName, message });
+    document.getElementById("message").value = "";
+  };
+
+  const sendTyping = () => {
+    socket.emit("typing", { roomId, userName });
+  };
+
+  socket.on("message", (msg) => {
+    addMessage(msg.sender, msg.text, msg.timeStamp, msg.status);
+  });
+
+  socket.on("oldMessages", (messages) => {
+    document.getElementById("messages").innerHTML = "";
+    messages.forEach((msg) =>
+      addMessage(msg.sender, msg.text, msg.timeStamp, msg.status)
+    );
+  });
+
+  socket.on("typing", (user) => {
+    document.getElementById("typing").innerHTML = `${user} is typing...`;
+  });
+
+  const addMessage = (sender, text, timeStamp, status) => {
+    const msgDiv = document.createElement("div");
+    msgDiv.classList.add("message", sender === userName ? "sent" : "received");
+    msgDiv.innerHTML = `<strong>${sender}: </strong> ${text} <span class="timeStamp">${timeStamp} ${
+      status === "read" ? "✓✓" : "✓"
+    }</span> `;
+    document.getElementById("messages").appendChild(msgDiv);
+  };
+</script>

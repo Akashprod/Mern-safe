@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.hamburger {
+  cursor: pointer;
+  height: 24px;
+  width: 24px;
+  position: relative;
+  transition: all 0.25s;
+}
+
+/* Shared styles for all 3 lines */
+.hamburger-top,
+.hamburger-middle,
+.hamburger-bottom {
+  position: absolute;
+  height: 3px;
+  width: 100%;
+  background-color: #000; /* Fix: 'black' should be 'background-color' */
+  border-radius: 2px;
+  left: 0;
+  transition: all 0.3s ease;
+}
+
+/* Position each bar */
+.hamburger-top {
+  top: 0;
+}
+
+.hamburger-middle {
+  top: 7px;
+}
+
+.hamburger-bottom {
+  top: 14px;
+}
+
+
+  @layer base{
+    h2{
+      @apply font-semibold font-Sans 
+    }
+    p{
+      @apply text-grayishBlue
+    }
+  }
+
+.type1{
+  @apply md:text-left sm:text-center md:justify-center
+}  
+
+.button{
+  @apply  rounded-lg bg-softBlue text-white border border-softBlue shadow-md hover:bg-white hover:text-softBlue
+}

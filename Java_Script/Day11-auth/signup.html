@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form action="">
+        <div>
+            <label for="">Name</label>
+            <input type="text" placeholder="name" id="name">
+        </div>
+
+        <div>
+            <label for="">Email</label>
+            <input type="email" name="Email" id="email" placeholder="Enter your email">
+        </div>
+
+        <div>
+            <label for="">Password</label>
+            <input type="password" name="password" id="password" autocomplete="on">
+        </div>
+
+        <button type="button" id="registration" name="register">Register</button>
+
+        <a href="./signin.html">Signin</a>
+    </form>
+</body>
+</html>
+
+
+<script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js";
+  
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyBK-RmpCAjSAB0ivo2sPCVT-sgaaeT59pg",
+      authDomain: "web-authentication-134ac.firebaseapp.com",
+      projectId: "web-authentication-134ac",
+      storageBucket: "web-authentication-134ac.appspot.com",
+      messagingSenderId: "1019167865970",
+      appId: "1:1019167865970:web:86ac6b65cd66ac7687d6eb"
+    };
+  
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js";
+    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js";
+
+
+document.querySelector("#registration").addEventListener("click",function(){
+
+   let userName = document.querySelector("#name").value;
+let email = document.querySelector("#email").value;
+let password = document.querySelector("#password").value;
+
+const auth = getAuth(app); //gives you the Firebase Authentication object for your app.
+
+createUserWithEmailAndPassword(auth, email, password)
+// This is a Firebase Authentication function.
+// It tries to create a new user using the given email and password.
+// Firebase automatically stores this user securely and gives them a unique uid (user ID).
+  .then((userCredential) => {
+    // Signed up 
+    const user = userCredential.user;
+//From the userCredential, you're extracting the actual user object.
+// It contains data like uid, email, emailVerified, etc.
+   
+  const db = getDatabase();
+//This gets your Firebase Realtime Database instance.
+// You'll use it to store additional info (like username) for this user.
+  set(ref(db, 'users/' + user.uid), {
+    username: userName,
+    email: email,
+    password : password,
+    /*
+This writes data into your database at the path:users/uid_of_user
+You're using set() to store data under this path.
+So each user gets their own node in the database.
+    */
+
+  });
+alert("registered successfully");
+console.log(user);
+  })
+  .catch((error) => {
+    const errorCode = error.code;
+    const errorMessage = error.message;
+    // ..
+  });
+});
+
+  </script>

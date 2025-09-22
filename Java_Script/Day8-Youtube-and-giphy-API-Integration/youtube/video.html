@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <h1>This is your video</h1>
+    <div id="video_div"></div>
+  </body>
+</html>
+
+<script>
+  function showClickedVideo() {
+    let video_data = JSON.parse(localStorage.getItem("clicked_video"));
+
+    if (!video_data) {
+      alert("No video data found in localStorage.");
+    }
+
+    if (video_data && video_data.videoId) {
+      let iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube.com/embed/${video_data.videoId}`;
+      iframe.setAttribute("allowfullscreen", "");
+      iframe.style.width = "100%";
+      iframe.style.height = "500px"; // Adjust as needed
+      iframe.style.border = "none";
+      video_div.append(iframe);
+    } else {
+      alert("check id");
+    }
+  }
+
+  showClickedVideo();
+</script>

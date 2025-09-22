@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body></body>
+</html>
+<script>
+  // let arr = [1,2,3,[4,5,6,[10,11,12,[13,14,15]]],[7,8,9]];
+  // console.log(arr.flat(3));
+
+  let arr = [1, [2, [3, 4]]];
+
+  function flatten(arr) {
+    let newArr = [];
+    arr.forEach((element) => {
+      if (Array.isArray(element)) {
+        newArr = newArr.concat(flatten(element));
+      } else {
+        newArr.push(element);
+      }
+    });
+    return newArr;
+  }
+/*
+flatten([1, [2, [3, 4]]])
+element = 1 → not an array → newArr.push(1) → newArr = [1]
+element = [2, [3, 4]] → is array → call flatten([2, [3, 4]])
+flatten([2, [3, 4]])
+element = 2 → not an array → newArr.push(2) → newArr = [2] , new arr in new flatten
+element = [3, 4] → is array → call flatten([3, 4])
+flatten([3, 4])
+element = 3 → newArr = [3]
+element = 4 → newArr = [3, 4]
+return [3, 4]
+
+back to flatten([2, [3, 4]])
+already had newArr = [2]
+now: newArr = newArr.concat([3, 4])
+→ newArr = [2].concat([3, 4])
+→ newArr = [2, 3, 4]
+return [2, 3, 4]
+
+back to flatten([1, [2, [3, 4]]])
+had newArr = [1]
+now: newArr = newArr.concat([2, 3, 4])
+→ newArr = [1, 2, 3, 4]
+*/
+</script>

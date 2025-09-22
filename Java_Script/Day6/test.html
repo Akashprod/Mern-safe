@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Throttle + Debounce Example</title>
+  <style>
+    body { font-family: sans-serif; padding: 2rem; }
+    input { padding: 10px; font-size: 1rem; width: 300px; }
+    .log { margin-top: 20px; }
+    .log div { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+
+  <h2>Search with Throttle & Debounce</h2>
+  <input type="text" id="searchbar" placeholder="Start typing..." />
+
+  <div class="log" id="logArea"></div>
+
+  <script>
+    const logArea = document.getElementById("logArea");
+    let lastQuery = "";
+
+    function log(message) {
+      const div = document.createElement("div");
+      div.textContent = message;
+      logArea.appendChild(div);
+    }
+
+    document.querySelector("#searchbar").addEventListener("input", function (event) {
+      lastQuery = event.target.value;
+      throttledSearch(lastQuery);
+      debouncedFinalSearch();
+    });
+
+    const throttledSearch = throttle((query) => {
+      log(`🔄 Throttled search: "${query}"`);
+    }, 5000);
+
+    const debouncedFinalSearch = debounce(() => {
+      log(`✅ Final result (debounced): "${lastQuery}"`);
+    }, 3000);
+
+    function throttle(func, delay) {
+      let lastCall = 0;
+      return function (arg) {
+        const now = Date.now();
+        if (now - lastCall >= delay) {
+          lastCall = now;
+          func(arg);
+        }
+      };
+    }
+
+    function debounce(func, delay) {
+      let timerId;
+      return function () {
+        clearTimeout(timerId);
+        timerId = setTimeout(func, delay);
+      };
+    }
+  </script>
+
+</body>
+</html>

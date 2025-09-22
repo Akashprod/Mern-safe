@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Client</title>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  </head>
+  <body>
+    <h1>Socket IO example</h1>
+    <h2>Total Users:<b id="userCount"></b></h2>
+    <input type="text" placeholder="message..." id="msgInput" />
+    <div id="message"></div>
+    <button onclick="sendMessage()">send</button>
+  </body>
+</html>
+
+<script>
+  const socket = io("http://localhost:8081/chat");
+  socket.on("connect", () => {
+    console.log("connected to /chat");
+  });
+
+  socket.on("newUser", (msg) => {
+    const count_tag = document.getElementById("userCount");
+    count_tag.innerText = msg;
+  });
+
+  socket.on("userMsg", (msg) => {
+    const div_tag = document.getElementById("message");
+    const p = document.createElement("p");
+    p.innerText = msg;
+    div_tag.appendChild(p);
+  });
+
+function sendMessage() {
+  const input = document.getElementById("msgInput");
+  const message = input.value.trim();
+  if (message) {
+    // Show own message immediately
+    const div_tag = document.getElementById("message");
+    const p = document.createElement("p");
+    
+    div_tag.appendChild(p);
+
+    // Send to server
+    socket.emit("message", message);
+    input.value = "";
+  }
+}
+
+</script>
